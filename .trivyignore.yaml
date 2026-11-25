@@ -11,3 +11,40 @@ misconfigurations:
       carries no traffic but mine. Enable flow logs (standalone flow-log module)
       before anyone else's traffic reaches it. Reason in full:
       terraform/modules/vpc/main.tf.
+
+  # EKS. Every decision below is explained in terraform/modules/eks/README.md.
+  # Ignores match the check ID anywhere in the plan, not one resource.
+  - id: AVD-AWS-0040
+    statement: >-
+      Public API endpoint on, by decision (README, API endpoint): there is no VPN,
+      and a bastion costs a session to build. IAM authentication is the control;
+      the endpoint is also limited to one /32. Production: private only.
+  - id: AVD-AWS-0041
+    statement: >-
+      Flags any public CIDR, including the single /32 the module's validation
+      enforces. A public endpoint has to allow some public address.
+  - id: AVD-AWS-0039
+    statement: >-
+      No customer-managed key, by decision (README, Secrets encryption). Since
+      March 2025 EKS envelope-encrypts all Kubernetes API data with an AWS-owned
+      key on 1.28 and later, so "no encryption_config" no longer means unencrypted.
+  - id: AVD-AWS-0038
+    statement: >-
+      Only audit and authenticator logs are enabled, by decision (README,
+      Control-plane logs). The api, controllerManager and scheduler logs cost
+      ingestion and answer nothing that audit logs or kubectl events don't.
+  - id: AVD-AWS-0017
+    statement: >-
+      The EKS log group uses CloudWatch's default server-side encryption, not a
+      customer-managed key. Same reasoning as AVD-AWS-0039; the logs are deleted
+      with the cluster every session.
+  - id: AVD-AWS-0104
+    statement: >-
+      Node security group allows all egress (upstream module default). With the
+      VPC CNI, pods use the node's security group, so restricting it restricts
+      every pod: image pulls, STS, ECR and the EKS API would each need an
+      allowlisted destination. Egress is to be restricted per workload with
+      NetworkPolicy instead (VPC CNI network policy agent enabled); until those
+      policies exist, pod egress is unrestricted. Revisit when a security group
+      other than the node group's appears in the plan, since this ignore would
+      hide it too.

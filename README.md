@@ -52,6 +52,7 @@ and is migrated into that bucket afterwards.
 - No static AWS keys in CI: GitHub OIDC with the trust policy pinned to this repo and branch.
 - `checkov` and `trivy config` run over `terraform/` and over the plan JSON. Every finding is fixed
   or suppressed with a written reason next to the suppression; plan-scan suppressions live in
-  `.trivyignore.yaml`.
+  `.trivyignore.yaml` (`--ignorefile`) and `.checkov.yaml` (`--config-file`). Neither is loaded
+  automatically from `envs/<env>`.
 - No state, plans, real `.tfvars`, kubeconfigs, account IDs or secrets in the repo. Commits are
   scanned with gitleaks.

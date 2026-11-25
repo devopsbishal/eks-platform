@@ -1,0 +1,26 @@
+# Checks skipped for checkov plan scans. A plan JSON has no comments, so inline
+# #checkov:skip lines don't reach it. Run from envs/<env> with:
+#   checkov -f tfplan.json --framework terraform_plan --config-file ../../../.checkov.yaml
+# A skip here applies to every resource, not one. Reasons in full:
+# terraform/modules/eks/README.md.
+
+skip-check:
+  # Public API endpoint on, limited to one /32: no VPN, IAM is the control.
+  - CKV_AWS_39
+  # No customer-managed key: EKS envelope-encrypts all API data with an
+  # AWS-owned key since March 2025 (1.28+). The check predates that.
+  - CKV_AWS_58
+  # Only audit and authenticator logs: the other three cost ingestion and
+  # answer nothing that audit logs or kubectl events don't.
+  - CKV_AWS_37
+  # Stale list: checkov 3.2.510 treats only 1.29-1.35 as supported
+  # (EKSPlatformVersion.py). 1.37 is in EKS standard support until 2027-12-01,
+  # while 1.29 and 1.30, which it passes, are out of all support. Re-check
+  # after upgrading checkov.
+  - CKV_AWS_339
+  # Log group retention under 1 year: the module's log group is deleted with
+  # the cluster every session, so retention never applies.
+  - CKV_AWS_338
+  # Log group without a customer-managed key: CloudWatch encrypts log data at
+  # rest by default. Same reasoning as CKV_AWS_58.
+  - CKV_AWS_158
