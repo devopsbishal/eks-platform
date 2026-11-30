@@ -11,12 +11,12 @@ Built in stages. Each stage ends in something that runs.
 | Stage | What | Status |
 |---|---|---|
 | Bootstrap | S3 state bucket, AWS Budget alert | Done |
-| Network and cluster | VPC and EKS through thin wrapper modules, managed node group, access entries | In progress (VPC) |
+| Network and cluster | VPC and EKS through thin wrapper modules, managed node group, access entries | Done: applied, verified (2 arm64 nodes, 110 pods each), broken and destroyed on 2026-11-25 |
 | Delivery | Argo CD app-of-apps; GitHub Actions builds, scans (Trivy) and pushes to ECR over OIDC | Planned |
 | Observability | kube-prometheus-stack, an SLO with multi-window burn-rate alerts, one dashboard | Planned |
 | Security | EKS Pod Identity for workloads | Planned |
 | Game days | Failure write-ups with real numbers in `game-days/` | Planned |
-| Cost | What it costs per hour and per month, and the cheaper version, in `COST.md` | Planned |
+| Cost | What it costs per hour and per month, and the cheaper version, in `COST.md` | In progress: per-hour cost and run log |
 
 Argo CD, CI and observability are built and broken on a local Vagrant cluster first. EKS is applied
 for the AWS-specific parts and for full integration runs, then destroyed. It costs money every hour
@@ -27,7 +27,9 @@ it is up.
 ```
 terraform/
   bootstrap/      state bucket and budget; applied once per account
-  modules/vpc/    VPC wrapper: CIDR plan, AZ IDs, NAT strategy (see its README)
+  modules/vpc/    VPC wrapper: CIDR plan, AZ IDs, NAT strategy, S3 gateway endpoint (see its README)
+  modules/eks/    EKS wrapper: version and upgrade policy, access entries, endpoint, add-ons,
+                  node group (see its README)
   envs/dev/       the dev root: calls the modules, state in S3 at envs/dev/
 ```
 
@@ -35,7 +37,8 @@ terraform/
 
 ```sh
 cd terraform/bootstrap
-cp terraform.tfvars.example terraform.tfvars   # set profile, bucket name, alert email
+export AWS_PROFILE=<your profile>              # the backend and provider both read it
+cp terraform.tfvars.example terraform.tfvars   # set bucket name, alert email
 terraform init
 terraform plan
 terraform apply
