@@ -94,9 +94,10 @@ off.**
 | `api` | no | noisy; mostly for debugging a server that AWS runs |
 | `controllerManager`, `scheduler` | no | `kubectl get events` covers scheduling questions |
 
-- Billed per GB ingested at the CloudWatch vended-logs rate. Measure it before destroying, then
-  record it in COST.md:
-  `aws logs describe-log-groups --log-group-name-prefix /aws/eks/ --query 'logGroups[].[logGroupName,storedBytes]'`
+- Billed per GB ingested at the CloudWatch vended-logs rate. Measure it before destroying with the
+  `IncomingBytes` metric (`AWS/Logs`, dimension `LogGroupName`, statistic `Sum`), then record it in
+  COST.md. The log group's `storedBytes` lags: it read 0 after 40 minutes of a running cluster
+  (2026-11-25), so it can't measure a cluster that lives one session.
 - The module creates the log group (`/aws/eks/<name>/cluster`, 90-day retention), so
   `terraform destroy` deletes the logs too. They last one session. Pull out any evidence, such as a
   Logs Insights result, during the session.
