@@ -31,6 +31,7 @@ terraform/
   modules/eks/    EKS wrapper: version and upgrade policy, access entries, endpoint, add-ons,
                   node group (see its README)
   envs/dev/       the dev root: calls the modules, state in S3 at envs/dev/
+app/              a minimal MERN notes service: the stand-in workload (see its README)
 ```
 
 ## Bootstrap
