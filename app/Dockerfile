@@ -1,18 +1,19 @@
-FROM node:26-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web
-WORKDIR /web
-COPY package*.json .
+FROM node:26.14.0-trixie@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a AS ui
+WORKDIR /ui
+COPY package*.json ./
 RUN npm ci
-COPY . .
+COPY vite.config.js .
+COPY web/ web/
 RUN npm run build
 
-FROM node:26-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS api
+FROM node:26.14.0-trixie@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a AS api
 WORKDIR /api
-COPY package*.json .
+COPY package*.json ./
 RUN npm ci --omit=dev
 
 FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:077050cf9333a4f9e51239fa2d51edb4cb1d31047eb23bfc428a2b33218ddb98
 WORKDIR /app
-COPY --from=web /web/dist/ dist/
+COPY --from=ui /ui/dist/ dist/
 COPY --from=api /api/node_modules node_modules/
 COPY server.js .
 EXPOSE 3000

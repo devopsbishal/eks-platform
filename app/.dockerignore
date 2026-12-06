@@ -1,4 +1,9 @@
-dist/
-node_modules/
-README.md
-.env*
+# Ignore everything first
+*
+
+# Re-include only specific directories and files
+!web
+!package-lock.json
+!package.json
+!server.js
+!vite.config.js
