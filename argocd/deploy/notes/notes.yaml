@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes
+  labels:
+    app: notes
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: notes
+  template:
+    metadata:
+      labels:
+        app: notes
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: notes
+        image: ghcr.io/devopsbishal/eks-platform-notes:77cb6ad@sha256:3252cd3716df2e95ff9bf44ccdcf66ab1c3213bef5f68ebf5e18f7ff78cfb2bc
+        ports:
+        - containerPort: 3000
+          name: notes
+        env:
+        - name: MONGO_URL
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: MONGO_URL
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 3000
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+          successThreshold: 1
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 3000
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            memory: "256Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes
+  labels:
+    app: notes
+spec:
+  ports:
+  - port: 80
+    name: notes
+    targetPort: 3000
+  selector:
+    app: notes
