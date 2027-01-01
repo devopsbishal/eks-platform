@@ -11,7 +11,7 @@ WORKDIR /api
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:077050cf9333a4f9e51239fa2d51edb4cb1d31047eb23bfc428a2b33218ddb98
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 LABEL org.opencontainers.image.source=https://github.com/devopsbishal/eks-platform
 WORKDIR /app
 COPY --from=ui /ui/dist/ dist/
